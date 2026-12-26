@@ -3,6 +3,7 @@ package jp.arkw.swarmskytox;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -60,10 +61,12 @@ public class MainActivity extends AppCompatActivity {
         listView = findViewById(R.id.list_view);
         listView.setOnItemClickListener((parent, view, index, id) -> {
             if (isPost) {
-                Intent intent = new Intent(Intent.ACTION_VIEW);
                 String message = Uri.encode((String) arrayList.get(index).get("text"));
-                intent.setData(Uri.parse("twitter://post?text=" + message));
-                startActivity(intent);
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("twitter://post?text=" + message)));
+                } catch (ActivityNotFoundException e) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://x.com/intent/post?text=" + message)));
+                }
             }
         });
         listView.setOnItemLongClickListener((parent, view, index, id) -> {
